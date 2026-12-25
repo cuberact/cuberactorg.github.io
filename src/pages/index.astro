@@ -3,14 +3,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
 // Reverse-chronological feed of studio milestones and blog posts (newest first).
-// Project cards show an image plus a "Web demo" / "Learn more" action; blog cards
+// Project cards show an image plus a "Web demo" / "Learn more" action; app cards
+// lead to www.cuberact.com, dated by the app's first release; blog cards
 // are text-only, marked "Blog" in the eyebrow, with a "Read post" link.
 const milestones = [
+  {
+    type: "app",
+    date: new Date("2026-11-30"),
+    title: "Cuberact Commander",
+    badge: "New",
+    tags: ["Desktop app", "macOS", "Windows", "Linux"],
+    image: "/images/apps/commander.jpg",
+    imageAlt: "Cuberact Commander with a Godot project in one panel and its backup in the other, two copies running below",
+    description: "The file manager I build for myself and use every day. Two panels, copies that run while you keep working, a Git column that shows what changed, and a viewer that reads GDScript in color. Free to try for 30 days.",
+    pageHref: "https://www.cuberact.com/commander/",
+  },
+  {
+    type: "app",
+    date: new Date("2026-11-30"),
+    title: "Cuberact Optic",
+    badge: "New",
+    tags: ["Desktop app", "macOS", "Windows"],
+    image: "/images/apps/optic.jpg",
+    imageAlt: "Cuberact Optic with three captures of CRope2D scenes on one canvas, marked with arrows, numbers and a label",
+    description: "My screenshot app. Capture a few parts of the screen, connect them with arrows and notes, and send them as one picture, to your team's chat or to your AI. A pixel inspector is built in. Free to try for 30 days.",
+    pageHref: "https://www.cuberact.com/optic/",
+  },
   {
     type: "project",
     date: new Date("2026-06-16"),
     title: "cuberact-library v1.1.0",
-    badge: "New",
     tags: ["GDExtension", "GDScript", "Open Source Examples", "Godot 4.5+"],
     image: "/images/cuberact-library-examples/e01-jellyfish-hero.jpg",
     imageAlt: "CRope2D jellyfish scene - bioluminescent bells drifting over a seagrass meadow",
@@ -81,7 +103,7 @@ const fmtDate = (d) => d.toLocaleDateString("en-US", { year: "numeric", month: "
     </p>
     <p class="text-base text-gray-500 max-w-2xl mx-auto">
       I'm building tools and games with Godot Engine - from physics extensions to procedural planets.
-      Everything here is made to be useful, playable, and open to learn from.
+      My Godot projects are made to be useful, playable, and open to learn from.
     </p>
   </section>
 
@@ -91,12 +113,12 @@ const fmtDate = (d) => d.toLocaleDateString("en-US", { year: "numeric", month: "
     <div class="space-y-8">
       {latest.map((item) => (
         <article class="bg-surface-800 rounded-lg border border-surface-600 overflow-hidden flex flex-col-reverse md:flex-row-reverse">
-          {item.type === "project" ? (
+          {item.type !== "blog" ? (
             <a href={item.pageHref} class="block overflow-hidden md:w-2/5 md:shrink-0 md:self-start md:m-2.5 md:rounded-lg md:border md:border-surface-600">
               <img
                 src={item.image}
                 alt={item.imageAlt}
-                class="w-full aspect-video object-cover"
+                class:list={["w-full object-cover", item.type === "app" ? "aspect-16/10" : "aspect-video"]}
               />
             </a>
           ) : (
@@ -116,7 +138,7 @@ const fmtDate = (d) => d.toLocaleDateString("en-US", { year: "numeric", month: "
               <h2 class="text-white text-lg">{item.title}</h2>
               {item.badge && <span class="px-2 py-0.5 text-xs rounded-sm bg-accent/20 text-accent-light shrink-0">{item.badge}</span>}
             </div>
-            {item.type === "project" && (
+            {item.type !== "blog" && (
               <div class="flex flex-wrap gap-2 mb-3">
                 {item.tags.map((t) => (
                   <span class="inline-block px-2 py-0.5 text-xs rounded-sm bg-surface-600 text-gray-300">{t}</span>
@@ -125,7 +147,15 @@ const fmtDate = (d) => d.toLocaleDateString("en-US", { year: "numeric", month: "
             )}
             <p class="text-gray-400 text-sm mb-4">{item.description}</p>
             <div class="flex gap-4 mt-auto">
-              {item.type === "project" ? (
+              {item.type === "app" ? (
+                <a
+                  href={item.pageHref}
+                  data-umami-event={`Open ${item.title}`}
+                  class="inline-block px-4 py-2 bg-apps text-white text-xs uppercase tracking-widest rounded-sm hover:brightness-110 transition"
+                >
+                  Take a look ↗
+                </a>
+              ) : item.type === "project" ? (
                 <Fragment>
                   {item.demoHref && (
                     <a
